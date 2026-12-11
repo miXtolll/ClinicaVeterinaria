@@ -1,0 +1,116 @@
+package cesur.dam.g1.services;
+
+import cesur.dam.g1.models.MascotaRecord;
+import cesur.dam.g1.models.VisitaRecord;
+import com.mysql.cj.jdbc.MysqlDataSource;
+
+import javax.sql.DataSource;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+import java.util.List;
+
+/**
+ * Servicio JDBC de la clínica.
+ */
+public class JdbcService {
+
+    /** URL de conexión a la base de datos. */
+    private static final String URL = "jdbc:mysql://localhost:3306/veterinaria";
+
+    /** Usuario de la base de datos. */
+    private static final String USUARIO = "root";
+
+    /** Contraseña de la base de datos. */
+    private static final String CONTRASENA = "pwd";
+
+    /** Origen de datos del que se obtienen las conexiones. */
+    private final DataSource ds;
+
+    /**
+     * Crea el servicio y configura su conexión a la base de datos.
+     */
+    public JdbcService() {
+        MysqlDataSource mysqlDataSource = new MysqlDataSource();
+        mysqlDataSource.setURL(URL);
+        mysqlDataSource.setUser(USUARIO);
+        mysqlDataSource.setPassword(CONTRASENA);
+        this.ds = mysqlDataSource;
+    }
+
+    /**
+     * H3. Importa las mascotas a la base de datos, con sus visitas, insertando solo
+     * las que no existan (mismo nombre y mismo dueño).
+     *
+     * @param mascotas mascotas leídas del JSON
+     * @return número de mascotas insertadas
+     */
+    public int importarMascotas(List<MascotaRecord> mascotas) {
+        if (mascotas == null) {
+            throw new IllegalArgumentException("La lista de mascotas es obligatoria");
+        }
+
+        String sqlExiste = "select count(*) from mascota where nombre = ? and nombre_dueno = ?";
+        String sqlMascota = "insert into mascota (nombre, especie, fecha_nacimiento, nombre_dueno, " +
+                "telefono_dueno, ultima_visita) values (?, ?, ?, ?, ?, ?)";
+        String sqlVisita = "insert into visita (fecha, motivo, importe, mascota_id) values (?, ?, ?, ?)";
+
+        int insertadas = 0;
+
+        try (Connection conn = ds.getConnection()) {
+            conn.setAutoCommit(false);
+            try (PreparedStatement pstExiste = conn.prepareStatement(sqlExiste);
+                 PreparedStatement pstMascota = conn.prepareStatement(sqlMascota, Statement.RETURN_GENERATED_KEYS);
+                 PreparedStatement pstVisita = conn.prepareStatement(sqlVisita)) {
+
+                for (MascotaRecord mascota : mascotas) {
+                    pstExiste.setString(1, mascota.nombre());
+                    pstExiste.setString(2, mascota.nombreDueno());
+                    try (ResultSet rs = pstExiste.executeQuery()) {
+                        rs.next();
+                        if (rs.getInt(1) > 0) {
+                            continue;
+                        }
+                    }
+
+                    pstMascota.setString(1, mascota.nombre());
+                    pstMascota.setString(2, mascota.especie());
+                    pstMascota.setObject(3, mascota.fechaNacimiento());
+                    pstMascota.setString(4, mascota.nombreDueno());
+                    pstMascota.setString(5, mascota.telefonoDueno());
+                    pstMascota.setObject(6, mascota.ultimaVisita());
+                    pstMascota.executeUpdate();
+
+                    int idMascota;
+                    try (ResultSet rs = pstMascota.getGeneratedKeys()) {
+                        rs.next();
+                        idMascota = rs.getInt(1);
+                    }
+
+                    for (VisitaRecord visita : mascota.visitas()) {
+                        pstVisita.setObject(1, visita.fecha());
+                        pstVisita.setString(2, visita.motivo());
+                        pstVisita.setBigDecimal(3, visita.importe());
+                        pstVisita.setInt(4, idMascota);
+                        pstVisita.executeUpdate();
+                    }
+
+                    insertadas++;
+                }
+
+                conn.commit();
+            } catch (SQLException e) {
+                conn.rollback();
+                throw new RuntimeException(e);
+            } finally {
+                conn.setAutoCommit(true);
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+
+        return insertadas;
+    }
+}

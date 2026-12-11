@@ -2,6 +2,7 @@ package cesur.dam.g1;
 
 import cesur.dam.g1.models.MascotaRecord;
 import cesur.dam.g1.services.FicherosService;
+import cesur.dam.g1.services.JdbcService;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -25,5 +26,12 @@ public class Main {
 
         String agendaSinVisitas = ficherosService.generarAgenda(mascotas, LocalDate.of(2025, 1, 10));
         System.out.println("Agenda generada en " + agendaSinVisitas);
+
+        System.out.println("-".repeat(80));
+        System.out.println("H3 importarMascotas");
+
+        JdbcService jdbcService = new JdbcService();
+        System.out.println("Primera importación: " + jdbcService.importarMascotas(mascotas) + " mascotas insertadas");
+        System.out.println("Segunda importación: " + jdbcService.importarMascotas(mascotas) + " mascotas insertadas");
     }
 }
