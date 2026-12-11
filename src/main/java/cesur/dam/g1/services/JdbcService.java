@@ -173,7 +173,7 @@ public class JdbcService {
      * @return mapa con el id de cada mascota y su importe total
      */
     public Map<Integer, BigDecimal> facturacionPorMascota() {
-        String sql = "select m.id, coalesce(sum(v.importe), 0) as total " +
+        String sql = "select m.id, sum(v.importe) as total " +
                 "from mascota m left join visita v on v.mascota_id = m.id " +
                 "group by m.id order by m.id";
 
@@ -183,7 +183,11 @@ public class JdbcService {
              PreparedStatement pst = conn.prepareStatement(sql);
              ResultSet rs = pst.executeQuery()) {
             while (rs.next()) {
-                facturacion.put(rs.getInt("id"), rs.getBigDecimal("total"));
+                BigDecimal total = rs.getBigDecimal("total");
+                if (total == null) {
+                    total = BigDecimal.ZERO;
+                }
+                facturacion.put(rs.getInt("id"), total);
             }
         } catch (SQLException e) {
             throw new RuntimeException(e);
