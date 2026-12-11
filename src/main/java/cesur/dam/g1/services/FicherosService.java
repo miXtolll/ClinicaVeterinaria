@@ -1,12 +1,13 @@
 package cesur.dam.g1.services;
 
 import cesur.dam.g1.models.MascotaRecord;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 
 import java.io.BufferedWriter;
-import java.io.File;
+import java.io.FileNotFoundException;
+import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.time.LocalDate;
@@ -31,12 +32,13 @@ public class FicherosService {
         }
 
         ObjectMapper mapper = new ObjectMapper();
-        mapper.registerModule(new JavaTimeModule());
 
         try {
-            return mapper.readValue(new File(ruta), new TypeReference<List<MascotaRecord>>() {});
-        } catch (IOException e) {
-            throw new RuntimeException("Error al leer el fichero " + ruta, e);
+            return mapper.readValue(new FileReader(ruta), new TypeReference<List<MascotaRecord>>() {});
+        } catch (FileNotFoundException e) {
+            throw new RuntimeException("El fichero no existe: " + ruta, e);
+        } catch (JacksonException e) {
+            throw new RuntimeException("Error al leer el fichero JSON " + ruta, e);
         }
     }
 
