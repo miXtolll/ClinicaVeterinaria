@@ -80,5 +80,12 @@ public class Main {
 
         hibernateService.guardarMascotaConVisitas(toby);
         System.out.println(toby);
+
+        System.out.println("-".repeat(80));
+        System.out.println("H7 buscarFichaCompleta");
+
+        System.out.println(hibernateService.buscarFichaCompleta(toby.getId()));
+        System.out.println(hibernateService.buscarFichaCompleta(1));
+        System.out.println(hibernateService.buscarFichaCompleta(9999));
     }
 }

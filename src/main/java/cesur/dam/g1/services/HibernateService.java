@@ -38,4 +38,22 @@ public class HibernateService {
         });
         return mascota;
     }
+
+    /**
+     * H7. Busca la ficha completa de una mascota con todas sus visitas.
+     * Con LEFT JOIN FETCH se traen la mascota y sus visitas en una sola consulta,
+     * y si no tiene visitas sale igualmente.
+     *
+     * @param idMascota id de la mascota
+     * @return la mascota con sus visitas, o null si no existe
+     */
+    public Mascota buscarFichaCompleta(Integer idMascota) {
+        return sf.fromTransaction((session) -> {
+            return session.createQuery(
+                            "FROM Mascota m LEFT JOIN FETCH m.visitas WHERE m.id = :id",
+                            Mascota.class)
+                    .setParameter("id", idMascota)
+                    .uniqueResult();
+        });
+    }
 }
