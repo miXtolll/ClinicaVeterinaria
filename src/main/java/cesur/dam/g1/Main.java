@@ -87,5 +87,16 @@ public class Main {
         System.out.println(hibernateService.buscarFichaCompleta(toby.getId()));
         System.out.println(hibernateService.buscarFichaCompleta(1));
         System.out.println(hibernateService.buscarFichaCompleta(9999));
+
+        System.out.println("-".repeat(80));
+        System.out.println("H8 moverVisita");
+
+        hibernateService.moverVisita(v2.getId(), 1);
+        System.out.println(hibernateService.buscarFichaCompleta(toby.getId()));
+        System.out.println(hibernateService.buscarFichaCompleta(1));
+
+        hibernateService.moverVisita(9999, 1);
+        hibernateService.moverVisita(v1.getId(), 9999);
+        System.out.println(hibernateService.buscarFichaCompleta(toby.getId()));
     }
 }

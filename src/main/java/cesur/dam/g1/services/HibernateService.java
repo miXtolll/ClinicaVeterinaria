@@ -1,6 +1,7 @@
 package cesur.dam.g1.services;
 
 import cesur.dam.g1.models.Mascota;
+import cesur.dam.g1.models.Visita;
 import org.hibernate.SessionFactory;
 import org.hibernate.cfg.Configuration;
 
@@ -54,6 +55,27 @@ public class HibernateService {
                             Mascota.class)
                     .setParameter("id", idMascota)
                     .uniqueResult();
+        });
+    }
+
+    /**
+     * H8. Pasa una visita de su mascota a otra mascota.
+     * La visita conserva su fecha, motivo e importe; solo cambia de mascota.
+     * Si la visita o la mascota de destino no existen, no se cambia nada.
+     * No hace falta guardar a mano: al hacer commit Hibernate ve el cambio y hace el UPDATE.
+     *
+     * @param idVisita id de la visita que se mueve
+     * @param idMascotaDestino id de la mascota que recibe la visita
+     */
+    public void moverVisita(Integer idVisita, Integer idMascotaDestino) {
+        sf.inTransaction((session) -> {
+            Visita visita = session.find(Visita.class, idVisita);
+            Mascota destino = session.find(Mascota.class, idMascotaDestino);
+
+            if (visita == null || destino == null) { return; }
+
+            visita.getMascota().removeVisita(visita);
+            destino.addVisita(visita);
         });
     }
 }
