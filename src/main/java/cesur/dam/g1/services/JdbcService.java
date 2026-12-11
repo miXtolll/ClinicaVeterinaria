@@ -5,11 +5,13 @@ import cesur.dam.g1.models.VisitaRecord;
 import com.mysql.cj.jdbc.MysqlDataSource;
 
 import javax.sql.DataSource;
+import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.time.LocalDate;
 import java.util.List;
 
 /**
@@ -112,5 +114,54 @@ public class JdbcService {
         }
 
         return insertadas;
+    }
+
+    /**
+     * H4. Registra una visita para una mascota existente y actualiza su última visita.
+     * Se hacen las dos operaciones o ninguna.
+     *
+     * @param idMascota id de la mascota
+     * @param fecha     fecha de la visita
+     * @param motivo    motivo de la visita
+     * @param importe   importe de la visita
+     * @return true si se registró la visita, false si la mascota no existe
+     */
+    public boolean registrarVisita(int idMascota, LocalDate fecha, String motivo, BigDecimal importe) {
+        if (fecha == null || importe == null) {
+            throw new IllegalArgumentException("La fecha y el importe son obligatorios");
+        }
+
+        String sqlActualizar = "update mascota set ultima_visita = ? where id = ?";
+        String sqlVisita = "insert into visita (fecha, motivo, importe, mascota_id) values (?, ?, ?, ?)";
+
+        try (Connection conn = ds.getConnection()) {
+            conn.setAutoCommit(false);
+            try (PreparedStatement pstActualizar = conn.prepareStatement(sqlActualizar);
+                 PreparedStatement pstVisita = conn.prepareStatement(sqlVisita)) {
+
+                pstActualizar.setObject(1, fecha);
+                pstActualizar.setInt(2, idMascota);
+                if (pstActualizar.executeUpdate() == 0) {
+                    conn.rollback();
+                    return false;
+                }
+
+                pstVisita.setObject(1, fecha);
+                pstVisita.setString(2, motivo);
+                pstVisita.setBigDecimal(3, importe);
+                pstVisita.setInt(4, idMascota);
+                pstVisita.executeUpdate();
+
+                conn.commit();
+                return true;
+            } catch (SQLException e) {
+                conn.rollback();
+                throw new RuntimeException(e);
+            } finally {
+                conn.setAutoCommit(true);
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
     }
 }

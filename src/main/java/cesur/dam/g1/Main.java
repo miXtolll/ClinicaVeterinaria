@@ -4,6 +4,7 @@ import cesur.dam.g1.models.MascotaRecord;
 import cesur.dam.g1.services.FicherosService;
 import cesur.dam.g1.services.JdbcService;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -33,5 +34,14 @@ public class Main {
         JdbcService jdbcService = new JdbcService();
         System.out.println("Primera importación: " + jdbcService.importarMascotas(mascotas) + " mascotas insertadas");
         System.out.println("Segunda importación: " + jdbcService.importarMascotas(mascotas) + " mascotas insertadas");
+
+        System.out.println("-".repeat(80));
+        System.out.println("H4 registrarVisita");
+
+        boolean registrada = jdbcService.registrarVisita(1, LocalDate.of(2026, 12, 11), "Vacunación", new BigDecimal("40.00"));
+        System.out.println("Visita para la mascota 1: " + (registrada ? "registrada" : "mascota no encontrada"));
+
+        boolean noRegistrada = jdbcService.registrarVisita(99, LocalDate.of(2026, 12, 11), "Revisión", new BigDecimal("30.00"));
+        System.out.println("Visita para la mascota 99: " + (noRegistrada ? "registrada" : "mascota no encontrada"));
     }
 }
