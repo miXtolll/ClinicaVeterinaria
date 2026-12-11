@@ -12,7 +12,6 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 
 /**
@@ -59,7 +58,7 @@ public class FicherosService {
         mascotas.forEach(mascota -> mascota.visitas().stream()
                 .filter(visita -> visita.fecha().equals(dia))
                 .forEach(visita -> lineas.add(mascota.nombre() + " - " + visita.motivo())));
-        lineas.sort(Comparator.naturalOrder());
+        lineas.sort((a, b) -> a.compareTo(b));
 
         String ruta = "agenda_" + dia + ".txt";
 
