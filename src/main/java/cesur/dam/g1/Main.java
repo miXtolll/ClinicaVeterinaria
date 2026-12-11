@@ -1,7 +1,10 @@
 package cesur.dam.g1;
 
+import cesur.dam.g1.models.Mascota;
 import cesur.dam.g1.models.MascotaRecord;
+import cesur.dam.g1.models.Visita;
 import cesur.dam.g1.services.FicherosService;
+import cesur.dam.g1.services.HibernateService;
 import cesur.dam.g1.services.JdbcService;
 
 import java.math.BigDecimal;
@@ -50,5 +53,32 @@ public class Main {
 
         Map<Integer, BigDecimal> facturacion = jdbcService.facturacionPorMascota();
         facturacion.forEach((id, total) -> System.out.println("Mascota " + id + ": " + total + " €"));
+
+        System.out.println("-".repeat(80));
+        System.out.println("H6 guardarMascotaConVisitas");
+
+        HibernateService hibernateService = new HibernateService();
+
+        Mascota toby = new Mascota();
+        toby.setNombre("Toby");
+        toby.setEspecie("Perro");
+        toby.setFechaNacimiento(LocalDate.of(2024, 3, 5));
+        toby.setNombreDueno("Lucía Torres");
+        toby.setTelefonoDueno("699555111");
+
+        Visita v1 = new Visita();
+        v1.setFecha(LocalDate.of(2026, 10, 2));
+        v1.setMotivo("Primera vacuna");
+        v1.setImporte(new BigDecimal("30.00"));
+        toby.addVisita(v1);
+
+        Visita v2 = new Visita();
+        v2.setFecha(LocalDate.of(2026, 11, 6));
+        v2.setMotivo("Desparasitación");
+        v2.setImporte(new BigDecimal("25.00"));
+        toby.addVisita(v2);
+
+        hibernateService.guardarMascotaConVisitas(toby);
+        System.out.println(toby);
     }
 }
