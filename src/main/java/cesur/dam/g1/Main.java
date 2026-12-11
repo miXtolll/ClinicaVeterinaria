@@ -98,5 +98,14 @@ public class Main {
         hibernateService.moverVisita(9999, 1);
         hibernateService.moverVisita(v1.getId(), 9999);
         System.out.println(hibernateService.buscarFichaCompleta(toby.getId()));
+
+        System.out.println("-".repeat(80));
+        System.out.println("H9 visitasCaras");
+
+        hibernateService.visitasCaras(new BigDecimal("30.00")).forEach(v ->
+                System.out.println(v.getFecha() + " - " + v.getMotivo() + " - " + v.getImporte() + " € - "
+                        + v.getMascota().getNombre() + " (" + v.getMascota().getNombreDueno() + ")"));
+
+        System.out.println("Visitas de más de 1000 €: " + hibernateService.visitasCaras(new BigDecimal("1000.00")).size());
     }
 }

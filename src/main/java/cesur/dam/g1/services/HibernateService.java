@@ -5,6 +5,9 @@ import cesur.dam.g1.models.Visita;
 import org.hibernate.SessionFactory;
 import org.hibernate.cfg.Configuration;
 
+import java.math.BigDecimal;
+import java.util.List;
+
 /**
  * Servicio Hibernate de la clínica.
  * Crea su propia SessionFactory a partir de hibernate.cfg.xml
@@ -76,6 +79,25 @@ public class HibernateService {
 
             visita.getMascota().removeVisita(visita);
             destino.addVisita(visita);
+        });
+    }
+
+    /**
+     * H9. Lista las visitas con un importe mayor que el que se pasa,
+     * ordenadas de mayor a menor importe.
+     * Cada visita trae su mascota (la relación es EAGER), así que se puede
+     * mostrar el nombre de la mascota y el del dueño.
+     *
+     * @param importeMinimo importe a partir del cual se muestran las visitas
+     * @return lista de visitas, vacía si no hay ninguna
+     */
+    public List<Visita> visitasCaras(BigDecimal importeMinimo) {
+        return sf.fromTransaction((session) -> {
+            return session.createQuery(
+                            "FROM Visita v WHERE v.importe > :importe ORDER BY v.importe DESC",
+                            Visita.class)
+                    .setParameter("importe", importeMinimo)
+                    .getResultList();
         });
     }
 }
