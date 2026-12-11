@@ -7,6 +7,7 @@ import com.mysql.cj.jdbc.MysqlDataSource;
 import javax.sql.DataSource;
 import java.math.BigDecimal;
 import java.sql.Connection;
+import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -81,10 +82,18 @@ public class JdbcService {
 
                     pstMascota.setString(1, mascota.nombre());
                     pstMascota.setString(2, mascota.especie());
-                    pstMascota.setObject(3, mascota.fechaNacimiento());
+                    if (mascota.fechaNacimiento() == null) {
+                        pstMascota.setObject(3, null);
+                    } else {
+                        pstMascota.setDate(3, Date.valueOf(mascota.fechaNacimiento()));
+                    }
                     pstMascota.setString(4, mascota.nombreDueno());
                     pstMascota.setString(5, mascota.telefonoDueno());
-                    pstMascota.setObject(6, mascota.ultimaVisita());
+                    if (mascota.ultimaVisita() == null) {
+                        pstMascota.setObject(6, null);
+                    } else {
+                        pstMascota.setDate(6, Date.valueOf(mascota.ultimaVisita()));
+                    }
                     pstMascota.executeUpdate();
 
                     int idMascota;
@@ -94,7 +103,7 @@ public class JdbcService {
                     }
 
                     for (VisitaRecord visita : mascota.visitas()) {
-                        pstVisita.setObject(1, visita.fecha());
+                        pstVisita.setDate(1, Date.valueOf(visita.fecha()));
                         pstVisita.setString(2, visita.motivo());
                         pstVisita.setBigDecimal(3, visita.importe());
                         pstVisita.setInt(4, idMascota);
@@ -141,14 +150,14 @@ public class JdbcService {
             try (PreparedStatement pstActualizar = conn.prepareStatement(sqlActualizar);
                  PreparedStatement pstVisita = conn.prepareStatement(sqlVisita)) {
 
-                pstActualizar.setObject(1, fecha);
+                pstActualizar.setDate(1, Date.valueOf(fecha));
                 pstActualizar.setInt(2, idMascota);
                 if (pstActualizar.executeUpdate() == 0) {
                     conn.rollback();
                     return false;
                 }
 
-                pstVisita.setObject(1, fecha);
+                pstVisita.setDate(1, Date.valueOf(fecha));
                 pstVisita.setString(2, motivo);
                 pstVisita.setBigDecimal(3, importe);
                 pstVisita.setInt(4, idMascota);
