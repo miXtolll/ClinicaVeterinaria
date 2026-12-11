@@ -12,7 +12,9 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.time.LocalDate;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Servicio JDBC de la clínica.
@@ -163,5 +165,30 @@ public class JdbcService {
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
+    }
+
+    /**
+     * H5. Calcula el importe total facturado por cada mascota, identificada por su id.
+     *
+     * @return mapa con el id de cada mascota y su importe total
+     */
+    public Map<Integer, BigDecimal> facturacionPorMascota() {
+        String sql = "select m.id, coalesce(sum(v.importe), 0) as total " +
+                "from mascota m left join visita v on v.mascota_id = m.id " +
+                "group by m.id order by m.id";
+
+        Map<Integer, BigDecimal> facturacion = new LinkedHashMap<>();
+
+        try (Connection conn = ds.getConnection();
+             PreparedStatement pst = conn.prepareStatement(sql);
+             ResultSet rs = pst.executeQuery()) {
+            while (rs.next()) {
+                facturacion.put(rs.getInt("id"), rs.getBigDecimal("total"));
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+
+        return facturacion;
     }
 }

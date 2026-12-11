@@ -7,6 +7,7 @@ import cesur.dam.g1.services.JdbcService;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 
 public class Main {
 
@@ -43,5 +44,11 @@ public class Main {
 
         boolean noRegistrada = jdbcService.registrarVisita(99, LocalDate.of(2026, 12, 11), "Revisión", new BigDecimal("30.00"));
         System.out.println("Visita para la mascota 99: " + (noRegistrada ? "registrada" : "mascota no encontrada"));
+
+        System.out.println("-".repeat(80));
+        System.out.println("H5 facturacionPorMascota");
+
+        Map<Integer, BigDecimal> facturacion = jdbcService.facturacionPorMascota();
+        facturacion.forEach((id, total) -> System.out.println("Mascota " + id + ": " + total + " €"));
     }
 }
